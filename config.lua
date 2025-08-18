@@ -1,99 +1,99 @@
 Config = {}
 
--- 玩家必須持有的「捕捉道具」及消耗數量
-Config.RequiredItem = "rein"       -- 例如：麵包
+-- Required item for capture and the amount consumed
+Config.RequiredItem = "rein"       
 Config.RequiredItemCount = 1
 
--- 需要連按的次數，才算成功「嘗試捕捉」一次
+-- Number of button presses required to count as one capture attempt
 Config.RequiredPresses = 3
 
--- 連按之間的最大間隔（毫秒），超過則重新計算 / 失敗
+-- Maximum interval (ms) between button presses, exceeding this resets/fails the attempt
 Config.PressTimeout = 2000
 
--- PED 生成與行為設定
+-- Catchable PEDs and their behavior settings
 Config.CatchablePeds = {
     {
         model = "kirby",
-        label = "星之卡比",
-        catchChance = 3, -- 捕捉成功機率（％）
+        label = "Kirby",
+        catchChance = 3, -- Capture success rate (%)
         rewards = {
-            { item = "kirby_item",  label = "星之卡比召喚球", chance = 5, min = 1,   max = 1 },
-            { item = "ride_key_fragment", label = "坐騎鑰匙碎片", chance = 95, min = 1,  max = 3 },
+            { item = "kirby_item",  label = "Kirby Summon Orb", chance = 5, min = 1,   max = 1 },
+            { item = "ride_key_fragment", label = "Mount Key Fragment", chance = 95, min = 1,  max = 3 },
         }
     },
     {
         model = "BrnBear",
-        label = "棕熊",
-        catchChance = 15, -- 捕捉成功機率（％）
+        label = "Brown Bear",
+        catchChance = 15,
         rewards = {
-            { item = "bear_item",  label = "棕熊召喚球", chance = 5, min = 1,   max = 1 },
-            { item = "ride_key_fragment", label = "坐騎鑰匙碎片", chance = 95, min = 1,  max = 5 },
+            { item = "bear_item",  label = "Brown Bear Summon Orb", chance = 5, min = 1,   max = 1 },
+            { item = "ride_key_fragment", label = "Mount Key Fragment", chance = 95, min = 1,  max = 5 },
         }
     },
     {
         model = "horse",
-        label = "馬匹",
-        catchChance = 40, -- 捕捉成功機率（％）
+        label = "Horse",
+        catchChance = 40,
         rewards = {
-            { item = "horse_item",  label = "馬匹召喚球", chance = 7, min = 1,   max = 1 },
-            { item = "ride_key_fragment", label = "坐騎鑰匙碎片", chance = 93, min = 1,  max = 3 },
+            { item = "horse_item",  label = "Horse Summon Orb", chance = 7, min = 1,   max = 1 },
+            { item = "ride_key_fragment", label = "Mount Key Fragment", chance = 93, min = 1,  max = 3 },
         }
     },
     {
         model = "younghorse",
-        label = "年輕馬匹",
-        catchChance = 15, -- 捕捉成功機率（％）
+        label = "Young Horse",
+        catchChance = 15,
         rewards = {
-            { item = "younghorse_item",  label = "年輕馬匹召喚球", chance = 5, min = 1,   max = 1 },
-            { item = "ride_key_fragment", label = "坐騎鑰匙碎片", chance = 95, min = 1,  max = 3 },
+            { item = "younghorse_item",  label = "Young Horse Summon Orb", chance = 5, min = 1,   max = 1 },
+            { item = "ride_key_fragment", label = "Mount Key Fragment", chance = 95, min = 1,  max = 3 },
         }
     },
     {
         model = "rangehorse",
-        label = "賽馬",
-        catchChance = 10, -- 捕捉成功機率（％）
+        label = "Race Horse",
+        catchChance = 10,
         rewards = {
-            { item = "rangehorse_item",  label = "賽馬召喚球", chance = 5, min = 1,   max = 1 },
-            { item = "ride_key_fragment", label = "坐騎鑰匙碎片", chance = 95, min = 1,  max = 3 },
+            { item = "rangehorse_item",  label = "Race Horse Summon Orb", chance = 5, min = 1,   max = 1 },
+            { item = "ride_key_fragment", label = "Mount Key Fragment", chance = 95, min = 1,  max = 3 },
         }
     },
     {
         model = "giuly_skelhorse",
-        label = "殭屍戰馬",
-        catchChance = 1, -- 捕捉成功機率（％）
+        label = "Zombie Warhorse",
+        catchChance = 1,
         rewards = {
-            { item = "zombiehorse_item",  label = "殭屍戰馬召喚球", chance = 1, min = 1,   max = 1 },
-            { item = "ride_key_fragment", label = "坐騎鑰匙碎片", chance = 99, min = 1,  max = 15 },
+            { item = "zombiehorse_item",  label = "Zombie Warhorse Orb", chance = 1, min = 1,   max = 1 },
+            { item = "ride_key_fragment", label = "Mount Key Fragment", chance = 99, min = 1,  max = 15 },
         }
     },
-    -- 可以再增加更多可捕捉的 PED ...
+    -- You can add more catchable PEDs...
 }
 
--- 生成區域
+-- Spawn zones
 Config.SpawnZones = {
     {
-        coords         = vector3(4843.9165039062, -4597.9521484375, 17.173532485962), -- 區域中心點
-        radius         = 20.0,   -- 半徑
-        spawnInterval  = 120,     -- 幾秒檢查一次
-        maxPeds        = 3,      -- 區域內同時最多多少隨機 PED
+        coords         = vector3(4843.9165, -4597.9521, 17.1735), -- Zone center
+        radius         = 20.0,   -- Radius
+        spawnInterval  = 120,    -- Interval (seconds) to check spawns
+        maxPeds        = 3,      -- Maximum number of PEDs in the zone
         possiblePeds   = {
             { model = "kirby", chance = 100 },
         }
     },
     {
-        coords         = vector3(-782.86761474609, 1911.1505126953, 168.23004150391), -- 區域中心點
-        radius         = 20.0,   -- 半徑
-        spawnInterval  = 120,     -- 幾秒檢查一次
-        maxPeds        = 2,      -- 區域內同時最多多少隨機 PED
+        coords         = vector3(-782.8676, 1911.1505, 168.2300),
+        radius         = 20.0,
+        spawnInterval  = 120,
+        maxPeds        = 2,
         possiblePeds   = {
             { model = "BrnBear", chance = 100 },
         }
     },
     {
-        coords         = vector3(2083.3684082031, 5089.5307617188, 44.148868560791), -- 區域中心點
-        radius         = 20.0,   -- 半徑
-        spawnInterval  = 120,     -- 幾秒檢查一次
-        maxPeds        = 5,      -- 區域內同時最多多少隨機 PED
+        coords         = vector3(2083.3684, 5089.5308, 44.1489),
+        radius         = 20.0,
+        spawnInterval  = 120,
+        maxPeds        = 5,
         possiblePeds   = {
             { model = "horse", chance = 50 },
             { model = "younghorse", chance = 25 },
@@ -101,34 +101,34 @@ Config.SpawnZones = {
             { model = "giuly_skelhorse", chance = 5 },
         }
     },
-    -- 可自行增加更多區域...
+    -- Add more zones if needed...
 }
 
--- PED 生成時的設定
-Config.PedWeapon       = "WEAPON_UNARMED"   -- 生成時是否給 PED 武器
-Config.PedHostile      = false             -- PED 是否對玩家敵對
-Config.FreezeSpawnedPeds = false           -- 生成後是否凍結（不會動）
-Config.PedInvincible   = true              -- PED 是否無敵（true = 無敵）
+-- Settings for spawned PEDs
+Config.PedWeapon         = "WEAPON_UNARMED"   -- Weapon given to PED when spawned
+Config.PedHostile        = false              -- Whether PEDs are hostile to players
+Config.FreezeSpawnedPeds = false              -- Whether PEDs are frozen after spawn
+Config.PedInvincible     = true               -- Whether PEDs are invincible
 
--- 捕捉時所使用的動畫
+-- Capture animation settings
 Config.CaptureAnim = {
     dict     = "mini@repair",
     anim     = "fixing_a_player",
-    duration = 5000 -- 動畫持續時間（毫秒）
+    duration = 5000 -- Duration of the animation (ms)
 }
 
--- 文字提示與互動距離
+-- On-screen text and interaction messages
 Config.Text = {
-    floatingHelpHasItem = "按 ~y~[E]~w~ 來捕捉", -- 有道具時 PED 上方顯示
-    floatingHelpNoItem  = "缺少捕捉工具",       -- 沒道具時 PED 上方顯示
+    floatingHelpHasItem = "Press ~y~[E]~w~ to capture", -- Displayed above PED if player has the required item
+    floatingHelpNoItem  = "Missing capture tool",       -- Displayed if the player has no item
 
-    notEnoughItem   = "你沒有足夠的捕捉道具！",
-    captureSuccess  = "捕捉成功！",
-    captureFail     = "捕捉失敗！",
-    capturing       = "正在嘗試捕捉...",
-    capturingProg   = "繼續按 [E] 來捕捉...",
+    notEnoughItem   = "You do not have enough capture items!",
+    captureSuccess  = "Capture successful!",
+    captureFail     = "Capture failed!",
+    capturing       = "Attempting capture...",
+    capturingProg   = "Keep pressing [E] to capture...",
 }
 
--- 多少距離內顯示 3D 文字 / 按 E 互動
+-- Distances for 3D text and interaction
 Config.DrawDistance     = 10.0
 Config.InteractDistance = 2.5
