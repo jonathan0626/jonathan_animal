@@ -8,6 +8,8 @@ Players can encounter, attempt to capture, and earn rewards from various creatur
 This script enhances roleplay and gameplay immersion by adding dynamic spawning zones, capture mechanics, and reward systems, fully configurable via `config.lua`.
 
 ---
+<img width="881" height="605" alt="image" src="https://github.com/user-attachments/assets/0c940ba9-7f19-43ce-a9e1-d25345e10fbf" />
+<img width="640" height="706" alt="image" src="https://github.com/user-attachments/assets/df0a5e39-1215-400a-a620-448ced604a0c" />
 
 ## Features
 
