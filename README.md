@@ -1,8 +1,8 @@
-# Jonathan_Animal
+# Jonathan_Pedcatch
 
 ## Introduction
 
-**Jonathan_Animal** is a FiveM script that introduces an interactive **animal capture system** into GTA V.  
+**Jonathan_Pedcatch** is a FiveM script that introduces an interactive **animal capture system** into GTA V.  
 Players can encounter, attempt to capture, and earn rewards from various creatures, ranging from horses to fantasy animals like Kirby or zombie warhorses.  
 
 This script enhances roleplay and gameplay immersion by adding dynamic spawning zones, capture mechanics, and reward systems, fully configurable via `config.lua`.
@@ -24,12 +24,12 @@ This script enhances roleplay and gameplay immersion by adding dynamic spawning 
 
 1. Clone the repository to your FiveM resources directory:
    ```sh
-   git clone https://github.com/JonathanPeng0626/jonathan_animal.git
+   git clone https://github.com/JonathanPeng0626/jonathan_pedcatch.git
    ```
 
 2. Add the resource to your server configuration file:
    ```cfg
-   ensure jonathan_animal
+   ensure jonathan_pedcatch
    ```
 
 ---
