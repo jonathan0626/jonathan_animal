@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <title>Capture UI</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- 主容器：一開始是隱藏的 (在CSS用 display: none;) -->
+  <div id="container">
+    <!-- 放置一個霓虹的圓形進度條 -->
+    <div id="circle-container">
+      <div id="progress-ring"></div>
+      <!-- 遮罩層/內層，用來在中心顯示文字或百分比 -->
+      <div id="circle-overlay">
+        <!-- 捕捉中文字 -->
+        <div id="capture-text">捕捉中</div>
+        <!-- 動態顯示 % 數字 -->
+        <div id="progress-text">0%</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 指向你的 JS 邏輯 -->
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,111 @@
+/* 先將所有邊距歸零，避免瀏覽器預設樣式干擾 */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+  }
+  
+  /* 背景透明，確保不會蓋住遊戲 */
+  body {
+    width: 100vw;
+    height: 100vh;
+    background: transparent;
+    overflow: hidden;
+    font-family: sans-serif, "Microsoft JhengHei", Helvetica, Arial;
+  }
+  
+  /* 主要容器：預設隱藏，NUI show 時才顯示 */
+  #container {
+    display: none;
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+  }
+  
+  /* 圓形容器：包含外層環形與內層文字 */
+  #circle-container {
+    position: relative;
+    width: 220px;
+    height: 220px;
+    /* 霓虹外框與陰影效果 */
+    border-radius: 50%;
+    box-shadow: 0 0 10px #0ff, 0 0 30px #0ff, inset 0 0 20px rgba(0, 255, 255, 0.2);
+    /* 讓容器帶有輕微脈衝的動畫 */
+    animation: pulseGlow 2s infinite alternate;
+  }
+  
+  /* 用來畫「彩色進度環」的 DIV */
+  #progress-ring {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+  
+    /* 
+       使用 conic-gradient 依照 --progress (0~360deg) 動態產生漸層。
+       #222 代表未完成區域背景(深灰/黑) 
+       #0ff 代表霓虹青色
+    */
+    background: conic-gradient(
+      #0ff calc(var(--progress) * 1deg),
+      #222 calc(var(--progress) * 1deg)
+    );
+  
+    /* 加上一些內部漸層/發光，讓環更有立體感 */
+    box-shadow: inset 0 0 30px rgba(0, 255, 255, 0.25), 0 0 20px #0ff;
+  }
+  
+  /* 內層用來顯示文本的遮罩 */
+  #circle-overlay {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 160px;
+    height: 160px;
+    border-radius: 50%;
+    background: rgba(0, 0, 0, 0.7); /* 半透明黑, 顯示在圓裡面 */
+    box-shadow: 0 0 10px #0ff, inset 0 0 10px rgba(0, 255, 255, 0.3);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+  
+  /* 「捕捉中」文字 */
+  #capture-text {
+    font-size: 20px;
+    color: #0ff;
+    margin-bottom: 5px;
+    text-shadow: 0 0 10px #0ff;
+    animation: glowText 1.5s infinite alternate;
+  }
+  
+  /* 進度數字 (例: 65%) */
+  #progress-text {
+    font-size: 28px;
+    font-weight: bold;
+    color: #0ff;
+    text-shadow: 0 0 10px #0ff;
+  }
+  
+  /* 發光文字動畫 */
+  @keyframes glowText {
+    0% {
+      text-shadow: 0 0 6px #0ff;
+    }
+    100% {
+      text-shadow: 0 0 20px #0ff, 0 0 40px #0ff;
+    }
+  }
+  
+  /* 脈衝的外圍光暈動畫 (容器本身) */
+  @keyframes pulseGlow {
+    0% {
+      box-shadow: 0 0 10px #0ff, 0 0 30px #0ff, inset 0 0 20px rgba(0, 255, 255, 0.2);
+    }
+    100% {
+      box-shadow: 0 0 20px #0ff, 0 0 60px #0ff, inset 0 0 40px rgba(0, 255, 255, 0.4);
+    }
+  }
+  
