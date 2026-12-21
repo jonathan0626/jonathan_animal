@@ -32,7 +32,11 @@ RegisterNetEvent(events .. 'roster', function(zoneIndex, entries)
     for _, entry in ipairs(entries) do
         if labels[entry.model] then
             kept[entry.id] = true
-            if not animals[entry.id] then
+            local existing = animals[entry.id]
+            if existing then
+                -- Preserve the live entry used by the frame loop and an active hold.
+                existing.reserved = entry.reserved
+            else
                 entry.zone = zoneIndex
                 entry.hash = GetHashKey(entry.model)
                 animals[entry.id] = entry
@@ -41,6 +45,13 @@ RegisterNetEvent(events .. 'roster', function(zoneIndex, entries)
     end
     for id, animal in pairs(animals) do
         if animal.zone == zoneIndex and not kept[id] then animals[id] = nil end
+    end
+end)
+
+RegisterNetEvent(events .. 'reserved', function(id, busy)
+    local animal = animals[id]
+    if source == 65535 and animal and type(busy) == 'boolean' then
+        animal.reserved = busy
     end
 end)
 
@@ -140,7 +151,8 @@ local function suggest(actor, now)
     local lens = 200 / math.max(GetGameplayCamFov(), 1)
     for _, animal in ipairs(visible) do
         local ped = animal.ped
-        if animals[animal.id] and ped and DoesEntityExist(ped) and not IsEntityDead(ped) then
+        if not animal.reserved and animals[animal.id] == animal
+            and ped and DoesEntityExist(ped) and not IsEntityDead(ped) then
             local point = GetEntityCoords(ped)
             local d = #(point - pos)
             if d <= Config.DrawDistance then

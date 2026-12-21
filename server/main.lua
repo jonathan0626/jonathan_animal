@@ -49,27 +49,38 @@ local function reply(src, request, result, message)
     TriggerClientEvent(events .. 'result', src, request, result, message)
 end
 
-local function release(src, flee)
+-- Only nearby players need this change. The next roster covers late arrivals.
+local function shareReservation(animal)
+    for src in pairs(animal.zone.members) do
+        TriggerClientEvent(events .. 'reserved', src, animal.id, animal.owner ~= nil)
+    end
+end
+
+local function release(src, outcome)
     local session = attempts[src]
     if not session then return end
     local animal = session.animal
     attempts[src], animal.owner = nil, nil
+    -- A retiring target may still be visible until the next zone update.
+    if outcome == 'retire' then return end
+    shareReservation(animal)
     if not tracked(animal) or Config.FreezeSpawnedPeds then return end
     FreezeEntityPosition(animal.ped, false)
+    if outcome ~= 'flee' then return end
     local controller = NetworkGetEntityOwner(animal.ped)
-    if flee and controller and controller > 0 then
+    if controller and controller > 0 then
         TriggerClientEvent(events .. 'flee', controller, animal.id, src)
     end
 end
 
-local function reject(src, reason)
+local function reject(src, reason, outcome)
     local request = attempts[src].request
-    release(src, false)
+    release(src, outcome)
     reply(src, request, 'cancelled', reason or Config.Text.interrupted or 'Capture interrupted.')
 end
 
 local function remove(animal)
-    if animal.owner then reject(animal.owner) end
+    if animal.owner then reject(animal.owner, nil, 'retire') end
     animals[animal.id] = nil
     animal.zone.peds[animal.id] = nil
     animal.zone.revision = animal.zone.revision + 1
@@ -136,7 +147,10 @@ local function maintain(zone, players, now)
             if not snapshot then
                 snapshot = {}
                 for _, animal in pairs(zone.peds) do
-                    snapshot[#snapshot + 1] = { id = animal.id, netId = animal.netId, model = animal.model }
+                    snapshot[#snapshot + 1] = {
+                        id = animal.id, netId = animal.netId, model = animal.model,
+                        reserved = animal.owner ~= nil,
+                    }
                 end
             end
             zone.members[src] = zone.revision
@@ -185,13 +199,14 @@ RegisterNetEvent(events .. 'begin', function(id, request)
         animal.owner = src
         attempts[src] = { request = request, started = now, animal = animal }
         FreezeEntityPosition(animal.ped, true)
+        shareReservation(animal)
         TriggerClientEvent(events .. 'granted', src, request, duration)
     end
 end)
 
 RegisterNetEvent(events .. 'cancel', function(request)
     local src = source
-    if attempts[src] and attempts[src].request == request then release(src, true) end
+    if attempts[src] and attempts[src].request == request then release(src, 'flee') end
 end)
 
 RegisterNetEvent(events .. 'finish', function(request)
@@ -212,7 +227,7 @@ RegisterNetEvent(events .. 'finish', function(request)
 
     -- Clear the reservation before touching inventory. A repeated finish cannot roll twice.
     lastRoll[src] = now
-    release(src, not won)
+    release(src, won and 'retire' or 'flee')
     if won then remove(animal) end
     player.removeInventoryItem(Config.RequiredItem, Config.RequiredItemCount)
     local labels = {}
@@ -244,9 +259,9 @@ end)
 
 AddEventHandler('playerDropped', function()
     local src = source
-    release(src, false)
-    lastRequest[src], lastRoll[src] = nil, nil
     for _, zone in ipairs(zones) do zone.members[src] = nil end
+    release(src)
+    lastRequest[src], lastRoll[src] = nil, nil
 end)
 
 AddEventHandler('onResourceStop', function(name)
