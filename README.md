@@ -1,135 +1,102 @@
-# Jonathan_Animal
+<picture>
+  <source media="(max-width: 640px)" srcset="./docs/images/cover-mobile.webp">
+  <img src="./docs/images/cover.webp" width="100%" alt="Animal Capture · FiveM">
+</picture>
 
-## Introduction
+Run timed wildlife encounters on a FiveM server. Players hold **E** near an animal while the server checks distance, inventory and eligibility for a reward.
 
-**Jonathan_Animal** is a FiveM script that introduces an interactive **animal capture system** into GTA V.  
-Players can encounter, attempt to capture, and earn rewards from various creatures, ranging from horses to fantasy animals like Kirby or zombie warhorses.  
+<p align="center">
+  <a href="#install">Install</a> &nbsp;·&nbsp;
+  <a href="#configure">Configure</a> &nbsp;·&nbsp;
+  <a href="#verify">Verify</a>
+</p>
 
-This script enhances roleplay and gameplay immersion by adding dynamic spawning zones, capture mechanics, and reward systems, fully configurable via `config.lua`.
+<details>
+<summary>Capture overlay · Current NUI preview</summary>
 
----
-<img width="881" height="605" alt="image" src="https://github.com/user-attachments/assets/0c940ba9-7f19-43ce-a9e1-d25345e10fbf" />
-<img width="640" height="706" alt="image" src="https://github.com/user-attachments/assets/df0a5e39-1215-400a-a620-448ced604a0c" />
+<p align="center">
+  <img src="./docs/images/prompt.webp" width="363" alt="Deer capture at 68 percent with instructions to hold E or release to cancel">
+</p>
 
-## Features
+Earlier gameplay screenshots · [Scene 1](https://github.com/user-attachments/assets/0c940ba9-7f19-43ce-a9e1-d25345e10fbf) · [Scene 2](https://github.com/user-attachments/assets/df0a5e39-1215-400a-a620-448ced604a0c)
 
-- 🎯 **Interactive Capture Mechanism** – Players must hold the required item and press keys within a time limit to attempt capturing.  
-- 🐎 **Customizable Animals (Peds)** – Define catchable animals with unique models, names, and capture probabilities.  
-- 🎁 **Reward System** – Configurable rewards for successful captures (items, fragments, or other custom rewards).  
-- 🌍 **Dynamic Spawn Zones** – Animals spawn in specific regions with customizable intervals, limits, and randomization.  
-- ⚙️ **Configurable Behavior** – Adjust hostility, invincibility, freezing, or weapon settings for spawned animals.  
-- 📜 **Discord Logging** – Automatic logs sent to Discord webhooks for capture attempts and results.  
+</details>
 
----
+## Install
 
-## Installation
+Requires **OneSync** and **ESX Legacy** with the standard inventory functions, including `canCarryItem`. The cover shows a custom server setup. This resource ships with vanilla animal references and a capture overlay. Custom models and riding mechanics are separate.
 
-1. Clone the repository to your FiveM resources directory:
+1. From your server's `resources` directory, clone the resource.
+
    ```sh
-   git clone https://github.com/JonathanPeng0626/jonathan_animal.git
+   git clone https://github.com/jonathan0626/jonathan_animal.git
    ```
 
-2. Add the resource to your server configuration file:
+2. Register `rein` and `ride_key_fragment` in the ESX inventory, or substitute your own item IDs in [config.lua](config.lua).
+3. Start these resources in order in `server.cfg`.
+
    ```cfg
+   ensure es_extended
    ensure jonathan_animal
    ```
 
----
+## Configure
 
-## Configuration
+Adjust [config.lua](config.lua) and restart the resource. The included zones use deer, boar and coyotes. They run in the default routing bucket.
 
-All gameplay behavior can be customized in **`config.lua`**.  
+| Setting | Default | Behavior |
+| --- | --- | --- |
+| `RequiredItem`, `RequiredItemCount` | `rein`, 1 | Cost per completed attempt, including failed rolls |
+| `DrawDistance` | 10 m | Display nearby hints |
+| `InteractDistance` | 2.5 m | Stay within this distance while holding E |
+| `CaptureDuration` | 2,500 ms | Hold time after the server accepts the request |
+| `CaptureCooldown` | 5,000 ms | Delay after a completed attempt |
+| `StunDuration` | 1,000 ms | Ragdoll after a missed catch. Set to 0 to disable |
 
-### Example Catchable Animals
-
-```lua
-Config.CatchablePeds = {
-    {
-        model = "kirby",
-        label = "Kirby",
-        catchChance = 3, -- Success rate (%)
-        rewards = {
-            { item = "kirby_item", label = "Kirby Summon Orb", chance = 5, min = 1, max = 1 },
-            { item = "ride_key_fragment", label = "Mount Key Fragment", chance = 95, min = 1, max = 3 },
-        }
-    },
-    {
-        model = "BrnBear",
-        label = "Brown Bear",
-        catchChance = 15,
-        rewards = {
-            { item = "bear_item", label = "Brown Bear Summon Orb", chance = 5, min = 1, max = 1 },
-            { item = "ride_key_fragment", label = "Mount Key Fragment", chance = 95, min = 1, max = 5 },
-        }
-    },
-    {
-        model = "horse",
-        label = "Horse",
-        catchChance = 40,
-        rewards = {
-            { item = "horse_item", label = "Horse Summon Orb", chance = 7, min = 1, max = 1 },
-            { item = "ride_key_fragment", label = "Mount Key Fragment", chance = 93, min = 1, max = 3 },
-        }
-    },
-    {
-        model = "giuly_skelhorse",
-        label = "Zombie Warhorse",
-        catchChance = 1,
-        rewards = {
-            { item = "zombiehorse_item", label = "Zombie Warhorse Orb", chance = 1, min = 1, max = 1 },
-            { item = "ride_key_fragment", label = "Mount Key Fragment", chance = 99, min = 1, max = 15 },
-        }
-    },
-}
-```
-
-### Example Spawn Zones
+For a single test area, replace `Config.SpawnZones` with this block. Set the center to a walkable spot on your map.
 
 ```lua
 Config.SpawnZones = {
     {
-        coords = vector3(2083.36, 5089.53, 44.14),
+        coords = vector3(2083.3684, 5089.5308, 44.1489),
         radius = 20.0,
-        spawnInterval = 120, -- seconds
-        maxPeds = 5,
+        spawnInterval = 120, -- seconds between refill checks
+        maxPeds = 3,
         possiblePeds = {
-            { model = "horse", chance = 50 },
-            { model = "younghorse", chance = 25 },
-            { model = "rangehorse", chance = 20 },
-            { model = "giuly_skelhorse", chance = 5 },
-        }
+            { model = "a_c_deer", chance = 75 },
+            { model = "a_c_boar", chance = 25 },
+        },
     },
 }
 ```
 
----
+A zone selects one model per free slot. Chances below a combined 100% leave a possibility of an empty slot. Each model has its own `catchChance`. After a catch, each reward rolls separately, so a successful capture can still yield no items.
 
-## Example Gameplay Flow
+### Runtime
 
-1. Player approaches a spawn zone.  
-2. Animals (peds) appear randomly within the zone.  
-3. Player must hold the **required item** (e.g., `rein`) to attempt a capture.  
-4. The capture sequence involves holding **[E]** while a progress animation plays.  
-5. Success or failure is determined by probability, with rewards granted on success.  
-6. All attempts are logged to **Discord Webhook** for tracking.
+- The server checks zones every two seconds, shares a roster with nearby players and removes animals after 15 seconds without nearby players.
+- Each animal has a single reservation. The server rechecks the target, elapsed time, proximity and tools before it settles the attempt. Leaving range or releasing E cancels the hold without consuming an item.
+- The overlay runs locally and shows the animal name and progress. The server enforces elapsed time and eligibility. Physical key presses are client input.
 
----
+### Upgrading
 
-## License
+Back up existing settings and restart both scripts together. See [migration notes](docs/migration.md) for custom animals, reward tables, server events and timing.
 
-This project is licensed under the **MIT License**.  
-See the LICENSE file for details.
+Discord logging is optional and disabled by default. For completed outcomes, set `jonathan_animal_webhook` with a private server-side `set` directive. Keep credentials out of shared configuration and source control. Rotate any previously published webhook before use.
 
----
+## Verify
 
-## Contributing
+From the repository root, run the Lua 5.4 tests and the optional Node.js overlay test. They use local fixtures and require no running game server.
 
-Contributions are welcome!  
-If you wish to improve this script, feel free to fork the repo and submit a Pull Request.
+```sh
+lua tests/run.lua
+node --test tests/overlay.test.cjs
+```
 
----
+For a live check, use two players in the same zone.
 
-## Contact
-
-If you have any questions or feedback, please reach out.  
-Your input is greatly appreciated.
+1. Give each player one `rein`. Both should see the same animals, up to `maxPeds`.
+2. Start a hold, then release E early. Check that progress disappears and no item is removed.
+3. Approach the same target together. Only one player should receive a reservation.
+4. Finish a hold. Verify that one tool is consumed, the cooldown begins and the server applies the configured outcome.
+5. Stop the resource. Its animals and any active overlay should disappear.
