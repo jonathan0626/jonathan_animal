@@ -101,3 +101,8 @@ For a live check, use two players in the same zone.
 3. Approach two animals together. Have one player hold **E** on the closer one. The other player should see only the second prompt. Release **E** before the hold ends and check that the first prompt returns.
 4. Finish a hold. Verify that one tool is consumed, the cooldown begins and the server applies the configured outcome.
 5. Stop the resource. Its animals and any active overlay should disappear.
+
+<p align="center">
+  <a href="https://github.com/jonathan0626#fivem-scripts"><picture><source media="(max-width: 720px)" srcset="./docs/images/j-tech/all-mobile.svg"><img width="100%" src="./docs/images/j-tech/all.svg" alt="J-Tech Scripts — All 12 FiveM scripts"></picture></a><br>
+  <a href="https://github.com/jonathan0626/jonathan_npc"><picture><source media="(max-width: 720px)" srcset="./docs/images/j-tech/npc-mobile.svg"><img width="33.33%" src="./docs/images/j-tech/npc.svg" alt="Custom NPCs — Animations &amp; labels"></picture></a><a href="https://github.com/jonathan0626/jonathan_items"><picture><source media="(max-width: 720px)" srcset="./docs/images/j-tech/items-mobile.svg"><img width="33.33%" src="./docs/images/j-tech/items.svg" alt="Item Packs — Preview and redeem"></picture></a><a href="https://github.com/jonathan0626/jonathan_bike"><picture><source media="(max-width: 720px)" srcset="./docs/images/j-tech/bike-mobile.svg"><img width="33.33%" src="./docs/images/j-tech/bike.svg" alt="Portable Bikes — Vehicle durability"></picture></a>
+</p>
