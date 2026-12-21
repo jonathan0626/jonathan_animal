@@ -35,6 +35,7 @@ zone.possiblePeds = options
 
 local now, spawned, callbacks, threads = 0, 0, {}, {}
 local coords, frozen, buckets, messages = { zone.coords, zone.coords }, {}, {}, {}
+local reservations = { {}, {} }
 local stock = { rein = 8, fragment = 0 }
 local capacity = 10
 local player = {
@@ -69,6 +70,12 @@ function SetEntityOrphanMode() end
 function GetCurrentResourceName() return 'jonathan_animal' end
 function TriggerClientEvent(name, src, ...)
     messages[src] = { name = name, data = { ... } }
+    if name == 'esx_pedcapture:reserved' then
+        local id, busy = ...
+        assert(type(busy) == 'boolean')
+        local changes = reservations[src]
+        changes[#changes+1] = { id = id, busy = busy }
+    end
 end
 function RegisterNetEvent(name, fn) callbacks[name] = fn end
 AddEventHandler = RegisterNetEvent
@@ -88,10 +95,19 @@ maintain()
 assert(spawned == 1)
 send(1, 'begin', 1, 1)
 assert(frozen[11])
+local observer = reservations[2]
+assert(#observer == 1 and observer[1].id == 1 and observer[1].busy, 'nearby player must see the reservation')
+-- The same snapshot must work for a late joiner that missed the original event.
+send(2, 'ready')
+maintain()
+assert(messages[2].name == 'esx_pedcapture:roster' and messages[2].data[2][1].reserved)
+assert(#observer == 1, 'no extra reservation updates on zone ticks')
 send(2, 'begin', 1, 2)
 assert(messages[2].data[2] == 'cancelled')
+assert(#observer == 1)
 send(1, 'finish', 1)
 assert(not frozen[11] and stock.rein == 8)
+assert(#observer == 2 and not observer[2].busy)
 print('PASS shared zone, occupancy lock and early finish')
 
 local function start(id)
@@ -101,6 +117,7 @@ end
 start(3)
 send(1, 'cancel', 3)
 assert(not frozen[11] and stock.rein == 8)
+assert(not observer[#observer].busy)
 start(4)
 coords[1] = far
 guard()
@@ -114,8 +131,11 @@ now = now + 7600
 guard()
 assert(not frozen[11])
 start(7)
+local beforeDrop = #reservations[1]
 callbacks.playerDropped()
 assert(not frozen[11])
+assert(#reservations[1] == beforeDrop)
+assert(not observer[#observer].busy)
 assert(stock.rein == 8 and stock.fragment == 0)
 print('PASS cancellation, proximity, routing bucket, expiry and disconnect')
 
@@ -134,22 +154,30 @@ start(10)
 now = now + 2500
 send(1, 'finish', 10)
 assert(stock.rein == 7 and stock.fragment == 0 and coords[11])
+assert(not observer[#observer].busy)
 start(11)
 assert(not frozen[11])
 now, entry.catchChance = now + 5000, 100
 start(12)
 now = now + 2500
+local beforeCatch = #observer
+assert(observer[beforeCatch].busy)
 send(1, 'finish', 12)
 send(1, 'finish', 12)
 assert(stock.rein == 6 and stock.fragment == 2 and not coords[11])
+assert(#observer == beforeCatch, 'a removed animal must not be advertised as available')
 print('PASS inventory recheck, capacity, failed roll, cooldown and single payout')
 
 maintain()
 assert(spawned == 2)
+send(2, 'begin', 2, 13)
+assert(frozen[12] and observer[#observer].busy)
+local beforeRemoval = #observer
 coords[12] = far
 now = now + 1000
 maintain()
 assert(not coords[12] and spawned == 2)
+assert(#observer == beforeRemoval, 'do not reopen a target removed during a hold')
 now = now + 9000
 maintain()
 assert(spawned == 3)
@@ -223,3 +251,48 @@ send(1, 'result', 3, 'caught', 'OK')
 send(1, 'roster', 1, {})
 assert(scan() == 750 and frame() == 200)
 print('PASS client idle pacing, cancellation, stale grant, progress deduplication and completion')
+
+-- Both animals are within reach. The nearest one is held by another player.
+now = now + Config.CaptureCooldown
+coords[16] = vector3(2, 0, 0)
+local function roster(busy)
+    send(65535, 'roster', 1, {
+        { id = 5, netId = 415, model = entry.model, reserved = busy },
+        { id = 6, netId = 416, model = entry.model, reserved = false },
+    })
+end
+local function choose(expected)
+    local before = #sent
+    pressed, held = true, true
+    frame()
+    pressed = false
+    if expected then
+        assert(#sent == before + 1 and sent[#sent][1] == 'esx_pedcapture:begin' and sent[#sent][2] == expected)
+        held = false
+        frame()
+    else
+        assert(#sent == before, 'do not start a request when every target is reserved')
+    end
+end
+roster(true)
+scan()
+choose(6)
+send(65535, 'reserved', 6, true)
+send(1, 'reserved', 6, false)
+choose(nil)
+send(65535, 'reserved', 5, false)
+choose(5)
+roster(true)
+choose(6)
+send(65535, 'reserved', 6, true)
+send(65535, 'reserved', 999, false)
+choose(nil)
+roster(false)
+press()
+local request = sent[#sent][3]
+send(65535, 'reserved', 5, true)
+send(65535, 'granted', request, Config.CaptureDuration)
+now = now + Config.CaptureDuration
+frame()
+assert(sent[#sent][1] == 'esx_pedcapture:finish' and sent[#sent][2] == request)
+print('PASS reservation updates, occupied targets, late arrivals and uninterrupted owner hold')

@@ -75,7 +75,8 @@ A zone selects one model per free slot. Chances below a combined 100% leave a po
 ### Runtime
 
 - The server checks zones every two seconds, shares a roster with nearby players and removes animals after 15 seconds without nearby players.
-- Each animal has a single reservation. The server rechecks the target, elapsed time, proximity and tools before it settles the attempt. Leaving range or releasing E cancels the hold without consuming an item.
+- While someone holds **E**, other players see prompts for available animals only. Pressing **E** selects the nearest free animal in reach. Players entering the zone mid-capture receive the current reservations.
+- The server grants a single reservation per animal and rechecks the target, elapsed time, proximity and tools before it settles the attempt. Leaving range or releasing **E** cancels the hold without consuming an item.
 - The overlay runs locally and shows the animal name and progress. The server enforces elapsed time and eligibility. Physical key presses are client input.
 
 ### Upgrading
@@ -97,6 +98,6 @@ For a live check, use two players in the same zone.
 
 1. Give each player one `rein`. Both should see the same animals, up to `maxPeds`.
 2. Start a hold, then release E early. Check that progress disappears and no item is removed.
-3. Approach the same target together. Only one player should receive a reservation.
+3. Approach two animals together. Have one player hold **E** on the closer one. The other player should see only the second prompt. Release **E** before the hold ends and check that the first prompt returns.
 4. Finish a hold. Verify that one tool is consumed, the cooldown begins and the server applies the configured outcome.
 5. Stop the resource. Its animals and any active overlay should disappear.
