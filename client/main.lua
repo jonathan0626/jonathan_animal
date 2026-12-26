@@ -172,6 +172,19 @@ local function suggest(actor, now)
     TriggerServerEvent(events .. 'begin', nearest.id, serial)
 end
 
+local function showHold(session)
+    SendNUIMessage({
+        action = 'show', label = labels[session.animal.model], key = 'E',
+        duration = session.duration, value = session.percent or 0
+    })
+end
+
+-- Restore a reloaded overlay without requesting another reservation or changing the hold clock.
+RegisterNUICallback('ready', function(_, cb)
+    if attempt and attempt.phase == 'charging' then showHold(attempt) end
+    cb({ ok = true })
+end)
+
 RegisterNetEvent(events .. 'granted', function(request, duration)
     if not attempt or attempt.request ~= request or attempt.phase ~= 'pending' then return end
     if not IsControlPressed(0, 38) then return cancel() end
@@ -181,7 +194,7 @@ RegisterNetEvent(events .. 'granted', function(request, duration)
         RequestAnimDict(anim.dict)
         attempt.animation = anim
     end
-    SendNUIMessage({ action = 'show', label = labels[attempt.animal.model], key = 'E', duration = duration })
+    showHold(attempt)
 end)
 
 local function progress(actor, now)

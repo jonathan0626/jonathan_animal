@@ -36,6 +36,9 @@ test('overlay clamps progress, treats names as text and clears a cancelled hold'
   dispatch({ action: 'update', value: 80 });
   assert.equal(nodes.container.hidden, true);
   assert.equal(nodes['progress-text'].textContent, '0%');
+  dispatch({ action: 'show', label: '鹿', value: 57 });
+  assert.equal(nodes['progress-text'].textContent, '57%');
+  assert.equal(dial['aria-valuenow'], 57);
   dispatch({ action: 'show' });
   assert.equal(nodes.container.hidden, false);
   assert.equal(nodes['progress-text'].textContent, '0%');

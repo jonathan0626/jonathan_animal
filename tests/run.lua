@@ -207,6 +207,13 @@ function IsControlJustPressed() return pressed end
 function IsControlPressed() return held end
 function TriggerServerEvent(event, ...) sent[#sent+1] = { event, ... } end
 function SendNUIMessage(data) nui[#nui+1] = data end
+local ready
+function RegisterNUICallback(name, fn) assert(name == 'ready'); ready = fn end
+local function reload()
+    local before, ok = #sent, false
+    ready({}, function(response) ok = response.ok end)
+    assert(ok and #sent == before, 'restoring the overlay must not send a capture command')
+end
 function DoesAnimDictExist() return false end
 function ESX.GetPlayerData() return {} end
 function ESX.ShowNotification() end
@@ -223,6 +230,8 @@ local function press()
     assert(sent[#sent][1] == 'esx_pedcapture:begin' and sent[#sent][2] == 5)
 end
 press()
+reload()
+assert(#nui == 0, 'a pending reservation has no progress yet')
 held = false
 frame()
 send(1, 'granted', 1, 2500)
@@ -233,6 +242,8 @@ assert(nui[#nui].action == 'show' and nui[#nui].label == entry.label)
 now = now + 1250
 frame()
 assert(nui[#nui].value == 50)
+reload()
+assert(nui[#nui].action == 'show' and nui[#nui].value == 50 and nui[#nui].duration == 2500)
 local count = #nui
 frame()
 assert(#nui == count)
@@ -244,6 +255,8 @@ send(1, 'granted', 3, 2500)
 now = now + 2500
 frame()
 assert(sent[#sent][1] == 'esx_pedcapture:finish' and sent[#sent][2] == 3)
+reload()
+assert(nui[#nui].action == 'hide', 'a completed hold must stay hidden')
 count = #sent
 frame()
 assert(#sent == count)
