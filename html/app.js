@@ -18,7 +18,7 @@ window.addEventListener('message', ({ data }) => {
   if (data.action === 'show') {
     animal.textContent = typeof data.label === 'string' && data.label.trim() ? data.label : '野生動物';
     key.textContent = typeof data.key === 'string' && data.key.length === 1 ? data.key : 'E';
-    progress(0);
+    progress(Number.isFinite(data.value) ? data.value : 0);
     panel.hidden = false;
   } else if (data.action === 'hide') {
     panel.hidden = true;
@@ -27,3 +27,9 @@ window.addEventListener('message', ({ data }) => {
     progress(data.value);
   }
 });
+
+if (typeof GetParentResourceName === 'function') {
+  fetch('https://' + GetParentResourceName() + '/ready', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}'
+  }).catch(() => {}); // Normal capture events still work if no hold was restored.
+}
